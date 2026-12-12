@@ -9,7 +9,11 @@
 #include <algorithm>
 #include <string>
 
+#include "snippy/Config/BuildConfig.h"
+
+#if LLVM_SNIPPY_HAS_RVMI
 #include <RISCVModel/RVM.hpp>
+#endif
 
 #include "RISCVSubtarget.h"
 #include "snippy/Config/RegisterHistogram.h"
@@ -261,6 +265,7 @@ unsigned RISCVSimulatorSysRegs::getBitWidth(const RISCVSubtarget &ST,
   llvm_unreachable("unhandled enum value");
 }
 
+#if LLVM_SNIPPY_HAS_RVMI
 class SnippyRISCVSimulator final
     : public CommonSimulatorImpl<rvm::State, SnippyRISCVSimulator, RVMXReg,
                                  RVMFReg> {
@@ -886,6 +891,15 @@ void SnippyRISCVSimulator::resetState(const TargetSubtargetInfo &SubTgt) {
   const auto &Subtarget = static_cast<const RISCVSubtarget &>(SubTgt);
   auxSimInit(Subtarget, *this);
 }
+#else
+std::unique_ptr<SimulatorInterface> createRISCVSimulator(
+    llvm::snippy::DynamicLibrary &ModelLib, const SimulationConfig &Cfg,
+    RVMCallbackHandler *CallbackHandler, const RISCVSubtarget &Subtarget,
+    unsigned VLENB, bool EnableMisalignedAccess) {
+  snippy::fatal("RISC-V model execution is unavailable: llvm-snippy was built "
+                "without RVMI");
+}
+#endif
 
 } // namespace snippy
 } // namespace llvm
