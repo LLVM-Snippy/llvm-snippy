@@ -1,25 +1,30 @@
-# REQUIRES: skip-snippy-model-mixin
-# RUN: llvm-snippy %s -mtriple=riscv64 --model-plugin=None -num-instrs=10 \
-# RUN:   --init-regs-in-elf \
+# REQUIRES: riscv-snippy-model-None
+# RUN: llvm-snippy %s --init-regs-in-elf \
 # RUN:   --dump-initial-registers-yaml=%t.initial-regs.yaml
 # RUN: FileCheck %s --input-file=%t.initial-regs.yaml
 
-# RUN: llvm-snippy %s -mtriple=riscv64 --model-plugin=None -num-instrs=10 \
+# RUN: llvm-snippy %s \
 # RUN:   --initial-regs-yaml=%t.initial-regs.yaml \
 # RUN:   --dump-initial-registers-yaml=%t.reloaded-regs.yaml
 # RUN: diff %t.initial-regs.yaml %t.reloaded-regs.yaml
 
-# RUN: not llvm-snippy %s -mtriple=riscv64 --model-plugin=None -num-instrs=10 \
-# RUN:   --dump-initial-registers-yaml=%t.initial-regs.yaml/invalid 2>&1 \
+# RUN: touch %t.not-a-directory
+# RUN: not llvm-snippy %s \
+# RUN:   --dump-initial-registers-yaml=%t.not-a-directory/registers.yaml 2>&1 \
 # RUN:   | FileCheck %s --check-prefix=ERROR
 
 # CHECK: registers:
 # CHECK-NEXT: - [ X0, 0x0000000000000000 ]
 # CHECK: - [ X31, 0x{{([[:xdigit:]]{16})}} ]
+# CHECK-NEXT: - [ PC, 0x0000000000210000 ]
 # ERROR: error: Register dump error:
 
 include:
   - "../../Inputs/sections.yaml"
+
+options:
+  mtriple: riscv64
+  num-instrs: 10
 
 histogram:
   - [ADD, 1]

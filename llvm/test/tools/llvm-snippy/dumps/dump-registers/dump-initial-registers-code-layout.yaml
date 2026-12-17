@@ -1,0 +1,27 @@
+# REQUIRES: riscv-snippy-model-None
+# RUN: llvm-snippy %s -o %t \
+# RUN:   --dump-initial-registers-yaml=%t.initial-regs.yaml
+# RUN: FileCheck %s --check-prefix=REGS --input-file=%t.initial-regs.yaml
+# RUN: llvm-readelf -s %t.elf | FileCheck %s --check-prefix=ELF
+
+# REGS: - [ PC, 0x0000000000211000 ]
+# ELF: 0000000000211000 {{.*}} SnippyFunction
+
+include:
+  - "../../Inputs/sections.yaml"
+
+options:
+  mtriple: riscv64
+  num-instrs: 10
+  object-type: exec
+
+code-layout:
+  ranges:
+    - start: 0x211000
+      size: 0x100
+      stride: 0x100
+      first-offset: 0
+      last-offset: 0
+
+histogram:
+  - [ADD, 1]

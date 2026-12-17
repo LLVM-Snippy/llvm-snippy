@@ -448,6 +448,21 @@ GeneratorResult FlowGenerator::generate(LLVMState &State,
 
   dumpVerificationIntervalsIfNeeeded(MainModule, GenCtx, BaseFileName);
 
+  if (auto &YamlPath = PassCfg.RegistersConfig.InitialStateOutputYaml;
+      !YamlPath.empty()) {
+    std::error_code EC;
+    raw_fd_ostream File(YamlPath, EC);
+    if (EC)
+      snippy::fatal(formatv("Register dump error: {0}", EC.message()));
+
+    auto *EntryFunc =
+        MainModule.getModule().getFunction(ProgramCfg.EntryPointName);
+    assert(EntryFunc);
+    auto &ST = State.getSubtargetImpl(*EntryFunc);
+    auto &RegState = ProgContext.getInitialRegisterState(ST);
+    RegState.saveAsYAMLFile(File, ProgContext.getLinker().getStartPC());
+  }
+
   if (PassCfg.ModelPluginConfig.runOnModel()) {
     auto GenType = ObjectType == GeneratorResult::Type::RELOC
                        ? GeneratorResult::Type::LEGACY_EXEC
@@ -468,7 +483,6 @@ GeneratorResult FlowGenerator::generate(LLVMState &State,
             ? &ProgContext.getMemoryManager()
             : nullptr,
         PassCfg.ProgramCfg->EntryPointName,
-        PassCfg.RegistersConfig.InitialStateOutputYaml,
         PassCfg.RegistersConfig.FinalStateOutputYaml, SelfcheckMem,
         // Memory reset only needed if interpreter may have executed
         // during generation process.
@@ -524,16 +538,6 @@ GeneratorResult FlowGenerator::generate(LLVMState &State,
           .PCUpdateNotification(TFCfg.LastPC);
 
   } else {
-
-    if (auto &YamlPath = PassCfg.RegistersConfig.InitialStateOutputYaml;
-        !YamlPath.empty()) {
-      auto *EntryFunc =
-          MainModule.getModule().getFunction(ProgramCfg.EntryPointName);
-      assert(EntryFunc);
-      auto &ST = State.getSubtargetImpl(*EntryFunc);
-      auto &RegState = ProgContext.getInitialRegisterState(ST);
-      RegState.saveAsYAMLFile(YamlPath);
-    }
 
     snippy::warn(WarningName::NoModelExec, State.getCtx(),
                  "Skipping snippet execution on the model",

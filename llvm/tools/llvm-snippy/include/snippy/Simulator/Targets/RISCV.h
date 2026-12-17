@@ -127,7 +127,8 @@ struct RISCVRegisterState : public IRegisterState {
   void loadFromYamlFile(StringRef YamlFile, WarningsT &WarningsArr,
                         const SnippyTarget *Tgt = nullptr) override;
 
-  void saveAsYAMLFile(raw_ostream &OS) const override;
+  void saveAsYAMLFile(raw_ostream &OS, std::optional<ProgramCounterType> PC =
+                                           std::nullopt) const override;
 
   bool operator==(const IRegisterState &) const override;
 
