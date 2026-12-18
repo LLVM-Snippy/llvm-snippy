@@ -51,7 +51,6 @@ struct SimulatorContext {
     SnippyModule &MainModule;
     MemoryManager *MemManager;
     StringRef EntryPointName;
-    StringRef InitialRegStateOutputYaml;
     StringRef FinalRegStateOutputYaml;
     bool SelfcheckCheckMem;
     bool NeedMemoryReset;

@@ -113,7 +113,8 @@ void RISCVRegisterState::loadFromYamlFile(StringRef YamlFile,
   }
 }
 
-void RISCVRegisterState::saveAsYAMLFile(raw_ostream &OS) const {
+void RISCVRegisterState::saveAsYAMLFile(
+    raw_ostream &OS, std::optional<ProgramCounterType> PCOverride) const {
   // Under some circumstances rv32 models can behave little bit weirdly:
   // namely, they can unexpectedly update high part of 64-bit storage for
   // 32-bit register. So we have to manually truncate the state to avoid
@@ -130,7 +131,8 @@ void RISCVRegisterState::saveAsYAMLFile(raw_ostream &OS) const {
           .addRegisterGroup(regTypeToString(RegType::F), FRegsMasked)
           .addRegisterGroup(regTypeToString(RegType::V), VLEN, VRegs);
   if (!DumpRegsWithoutPC)
-    RegSerObj.addRegisterGroup(AllRegisters::PCRegName, PC);
+    RegSerObj.addRegisterGroup(AllRegisters::PCRegName,
+                               PCOverride.value_or(PC));
   RegSerObj.saveAsYAML(OS);
 }
 

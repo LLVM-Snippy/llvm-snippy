@@ -180,7 +180,6 @@ Error SimulatorContext::runSimulator(const RunInfo &RI) {
   auto &ImageToRun = RI.ImageToRun;
   auto &ProgCtx = RI.ProgCtx;
   auto *MemManager = RI.MemManager;
-  auto &InitialStateOutputYaml = RI.InitialRegStateOutputYaml;
   auto &FinalStateOutputYaml = RI.FinalRegStateOutputYaml;
   auto &DumpMemorySection = RI.DumpMemorySection;
   auto &MemorySectionFile = RI.MemorySectionFile;
@@ -229,7 +228,6 @@ Error SimulatorContext::runSimulator(const RunInfo &RI) {
   auto Err = I.setPC(ElfData->ProgStart);
   if (Err)
     return Err;
-  I.dumpCurrentRegState(InitialStateOutputYaml);
 
   if (ElfData->ProgEnd == std::nullopt)
     return createStringError(
