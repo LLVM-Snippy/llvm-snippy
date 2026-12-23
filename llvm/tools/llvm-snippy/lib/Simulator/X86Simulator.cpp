@@ -21,7 +21,8 @@ void X86RegisterState::loadFromYamlFile(StringRef Filename,
   snippy::fatal("sorry not implemented");
 }
 
-void X86RegisterState::saveAsYAMLFile(raw_ostream &OS) const {
+void X86RegisterState::saveAsYAMLFile(
+    raw_ostream &OS, std::optional<ProgramCounterType> PC) const {
   snippy::fatal("sorry not implemented");
 }
 

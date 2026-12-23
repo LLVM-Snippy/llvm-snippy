@@ -37,7 +37,9 @@ struct IRegisterState {
 
   virtual void loadFromYamlFile(StringRef, WarningsT &,
                                 const SnippyTarget *Tgt = nullptr) = 0;
-  virtual void saveAsYAMLFile(raw_ostream &) const = 0;
+  virtual void
+  saveAsYAMLFile(raw_ostream &,
+                 std::optional<ProgramCounterType> PC = std::nullopt) const = 0;
 
   virtual bool operator==(const IRegisterState &) const = 0;
   bool operator!=(const IRegisterState &Another) const {

@@ -20,7 +20,8 @@ namespace snippy {
 struct X86RegisterState : public IRegisterState {
   void loadFromYamlFile(StringRef, WarningsT &,
                         const SnippyTarget *Tgt = nullptr) override;
-  void saveAsYAMLFile(raw_ostream &) const override;
+  void saveAsYAMLFile(raw_ostream &, std::optional<ProgramCounterType> PC =
+                                         std::nullopt) const override;
 
   void randomize() override;
   bool operator==(const IRegisterState &) const override;
